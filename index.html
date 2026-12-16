@@ -21,7 +21,6 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%;background:var(--bg);color:var(--body);font-family:var(--sans);font-size:16px;line-height:1.6;font-weight:400;letter-spacing:-.01em;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%}
 button{font-family:inherit;-webkit-font-smoothing:antialiased}
-#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.3;pointer-events:none}
 .app{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:20px 24px calc(28px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
 
@@ -74,7 +73,6 @@ button{font-family:inherit;-webkit-font-smoothing:antialiased}
 /* 분석 중 */
 .dec{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:32px}
 .big{font-size:20px;font-weight:700;color:var(--tx);margin-bottom:20px;letter-spacing:-.02em}
-.bin{font-size:13px;line-height:1.7;color:rgba(78,227,194,.45);letter-spacing:.14em;word-break:break-all;margin-bottom:28px;height:66px;overflow:hidden}
 .term{font-size:16px;line-height:2;color:var(--body);border-left:2px solid var(--ac);padding-left:16px;min-height:224px}
 .term .ok{color:var(--ac);font-weight:700}
 .bar{margin-top:24px;height:3px;background:var(--line);border-radius:2px}
@@ -101,10 +99,53 @@ button{font-family:inherit;-webkit-font-smoothing:antialiased}
 .foot{margin-top:48px;text-align:center;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.2em}
 @media(max-width:360px){.qt{font-size:25px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* 부드러운 전환 */
+.hero,.qwrap,.dec,.res{animation:in .35s ease-out both}
+.vout{opacity:0!important;transform:translateY(8px)!important;transition:opacity .17s ease-out,transform .17s ease-out}
+.opt{animation:none;opacity:1}
+.ln{animation:in .25s ease-out both}
+.card{animation:in .4s ease-out both}
+.brand a{color:var(--sub);text-decoration:none;font-size:14px;font-weight:500}
+html.emb .app{min-height:0;padding:12px 20px 20px}
+html.emb .hero{flex:none}
+html.emb .hero .mid{flex:none;padding:12px 0 20px}
+html.emb .logo{font-size:clamp(56px,18vw,88px);margin-bottom:16px}
+html.emb .kicker{margin-bottom:10px;font-size:15px}
+html.emb .tag{min-height:0;font-size:20px;margin-bottom:0}
+html.emb .go{min-height:56px}
+html.emb .qtop{padding:20px 0 16px}
+html.emb .qn{margin-bottom:10px}
+html.emb .qt{font-size:23px}
+html.emb .opt{min-height:56px;padding:12px 4px;font-size:16px}
+html.emb .nav{min-height:40px}
+html.emb .dec{padding-bottom:0}
+html.emb .term{min-height:196px}
+html.emb .rn{font-size:44px}
+html.emb .rt{font-size:17px;margin-bottom:24px}
+html.emb .card{padding:22px 0}
+@media (max-height:640px){
+.app{min-height:0;padding:12px 20px 20px}
+.hero{flex:none}
+.hero .mid{flex:none;padding:12px 0 20px}
+.logo{font-size:clamp(56px,18vw,88px);margin-bottom:16px}
+.kicker{margin-bottom:10px;font-size:15px}
+.tag{min-height:0;font-size:20px;margin-bottom:0}
+.go{min-height:56px}
+.qtop{padding:20px 0 16px}
+.qn{margin-bottom:10px}
+.qt{font-size:23px}
+.opt{min-height:56px;padding:12px 4px;font-size:16px}
+.nav{min-height:40px}
+.dec{padding-bottom:0}
+.term{min-height:196px}
+.rn{font-size:44px}
+.rt{font-size:17px;margin-bottom:24px}
+.card{padding:22px 0}
+}
 </style>
 </head>
 <body>
-<canvas id="rain"></canvas>
 <div class="app">
   <div class="brand"><span><span class="dot"></span><b>DECODE</b></span><span id="stat"></span></div>
 
@@ -121,7 +162,6 @@ button{font-family:inherit;-webkit-font-smoothing:antialiased}
 
   <section id="load" class="dec hide">
     <div class="big">분석 중</div>
-    <div class="bin" id="bin"></div>
     <div class="term" id="term"></div>
     <div class="bar"><i id="pb"></i></div>
   </section>
@@ -167,95 +207,66 @@ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").mat
 var ans=[],cur=0,timers=[];
 function clearT(){timers.forEach(clearTimeout);timers=[]}
 function later(f,ms){var t=setTimeout(f,ms);timers.push(t);return t}
+var EMB=false;try{EMB=window.self!==window.top}catch(e){EMB=true}
+if(EMB)document.documentElement.classList.add("emb");
 function show(id){["intro","quiz","load","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0);try{parent.postMessage({decodeHeight:document.documentElement.scrollHeight},"*")}catch(e){}}
+function swap(id,render){var el=$(id);el.classList.add("vout");later(function(){el.classList.remove("vout");render()},reduce?0:170)}
+if(EMB)$("stat").innerHTML='<a href="'+location.href.split("#")[0]+'" target="_blank" rel="noopener">전체 화면 ↗</a>';
 
-/* 배경: 은은하게 떨어지는 코드 */
-(function(){
-  var c=$("rain"),x=c.getContext("2d"),W,H,cols,drops,fs=18,ch="01010101{}<>/=;#+*";
-  function size(){W=c.width=innerWidth;H=c.height=innerHeight;cols=Math.ceil(W/fs);drops=[];for(var i=0;i<cols;i++)drops[i]=Math.random()*H/fs}
-  size();addEventListener("resize",size);
-  var last=0;
-  function draw(t){
-    if(t-last>80){last=t;
-      x.fillStyle="rgba(10,17,36,.16)";x.fillRect(0,0,W,H);
-      x.font="500 "+fs+"px system-ui,sans-serif";
-      for(var i=0;i<cols;i++){
-        var s=ch.charAt(Math.floor(Math.random()*ch.length));
-        x.fillStyle=Math.random()>.985?"rgba(78,227,194,.95)":"rgba(120,150,210,.5)";
-        x.fillText(s,i*fs,drops[i]*fs);
-        if(drops[i]*fs>H&&Math.random()>.975)drops[i]=0;drops[i]+=.55;
-      }
-    }
-    if(!reduce)requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-})();
-
-/* 해독 효과 */
-var GL="01{}<>/#$%&*ABCDEFXYZ가나다라마바사아자차카타파하";
+/* 해독 효과: 로고와 결과 이름에만, 부드럽게 */
 function scramble(el,text,dur,done){
   if(reduce){el.textContent=text;done&&done();return}
-  var n=text.length,st=performance.now();
+  var n=text.length,st=performance.now(),lt=0;
   function f(now){
-    var p=Math.min(1,(now-st)/dur),o="";
-    for(var i=0;i<n;i++){
-      var ch=text.charAt(i);
-      if(ch===" "||ch==="\n"){o+=ch;continue}
-      o+=(i/n<p*1.15-.15||p>=1)?ch:GL.charAt(Math.floor(Math.random()*GL.length));
+    var p=Math.min(1,(now-st)/dur);
+    if(now-lt>55||p>=1){
+      lt=now;var o="";
+      for(var i=0;i<n;i++){
+        var ch=text.charAt(i);
+        if(ch===" "||ch==="\n"){o+=ch;continue}
+        o+=(i/n<p*1.15-.15||p>=1)?ch:(Math.random()>.5?"1":"0");
+      }
+      el.textContent=o;
     }
-    el.textContent=o;
     if(p<1)requestAnimationFrame(f);else{done&&done()}
   }
   requestAnimationFrame(f);
 }
-function typeText(el,text,speed,done){
-  if(reduce){el.textContent=text;done&&done();return}
-  var i=0;el.innerHTML='<span class="t"></span><span class="caret"></span><span class="h"></span>';
-  var t=el.children[0],h=el.children[2];
-  (function step(){i++;t.textContent=text.slice(0,i);h.textContent=text.slice(i);if(i<text.length)later(step,speed);else{later(function(){var c=el.querySelector(".caret");c&&c.remove();done&&done()},120)}})();
-}
 
 /* 인트로 */
 function intro(){
-  clearT();show("intro");$("stat").textContent="";
-  scramble($("kick"),"데이터 분석 스터디",900);
+  clearT();show("intro");
+  $("kick").textContent="데이터 분석 스터디";
+  $("tag").innerHTML="나에게 맞는 반,<br>지금 해독해 볼까요?";
   var logo=$("logo");logo.innerHTML='<span class="y" id="l1">DE</span><span id="l2">CODE</span>';
-  scramble($("l1"),"DE",900);scramble($("l2"),"CODE",1200);
-  later(function(){scramble($("tag"),"나에게 맞는 반,\n지금 해독해 볼까요?",1000)},500);
+  scramble($("l1"),"DE",800);scramble($("l2"),"CODE",1000);
 }
-$("start").onclick=function(){ans=[];cur=0;renderQ()};
+$("start").onclick=function(){ans=[];cur=0;swap("intro",renderQ)};
 
 /* 질문 */
+var locked=false;
 function renderQ(){
-  clearT();locked=false;show("quiz");$("stat").textContent="";
+  clearT();locked=false;show("quiz");
   var it=Q[cur],h="";
   h+='<div class="prog">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<cur?"on":"")+'" id="pg'+i+'"></i>';h+='</div>';
-  h+='<div class="qtop"><div class="qn">Q'+(cur+1)+' <span>/ '+Q.length+'</span></div><h2 class="qt" id="qt"></h2></div>';
-  h+='<div class="opts" id="opts"></div>';
+  h+='<div class="qtop"><div class="qn">Q'+(cur+1)+' <span>/ '+Q.length+'</span></div><h2 class="qt">'+it.q+'</h2></div>';
+  h+='<div class="opts">'+it.o.map(function(op,i){return '<button class="opt'+(ans[cur]===i?" sel":"")+'" data-i="'+i+'"><span class="k">'+(i+1)+'</span><span>'+op[0]+'</span><span class="c">✓</span></button>'}).join("")+'</div>';
   h+='<div class="nav">'+(cur>0?'<button class="back" id="bk">← 이전</button>':'')+'</div>';
-  $("quiz").innerHTML=h;$("quiz").classList.remove("fade");void $("quiz").offsetWidth;$("quiz").classList.add("fade");
+  $("quiz").innerHTML=h;
   setTimeout(function(){$("pg"+cur)&&$("pg"+cur).classList.add("on")},60);
-  if($("bk"))$("bk").onclick=function(){if(cur>0){cur--;renderQ()}};
-  typeText($("qt"),it.q,24,function(){
-    var o=$("opts"),html="";
-    it.o.forEach(function(op,i){html+='<button class="opt'+(ans[cur]===i?" sel":"")+'" style="animation-delay:'+(i*60)+'ms" data-i="'+i+'"><span class="k">'+(i+1)+'</span><span>'+op[0]+'</span><span class="c">✓</span></button>'});
-    o.innerHTML=html;
-    Array.prototype.forEach.call(o.children,function(b){b.onclick=function(){pick(+b.getAttribute("data-i"))}});
-  });
+  if($("bk"))$("bk").onclick=function(){if(cur>0&&!locked){locked=true;swap("quiz",function(){cur--;renderQ()})}};
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){pick(+b.getAttribute("data-i"))}});
 }
-var locked=false;
 function pick(i){
   if(locked)return;locked=true;ans[cur]=i;
-  var btns=document.querySelectorAll(".opt");
-  Array.prototype.forEach.call(btns,function(b,k){b.classList.toggle("sel",k===i)});
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b,k){b.classList.toggle("sel",k===i)});
   $("pg"+cur)&&$("pg"+cur).classList.add("on");
-  later(function(){locked=false;if(cur<Q.length-1){cur++;renderQ()}else decode()},380);
+  later(function(){swap("quiz",function(){if(cur<Q.length-1){cur++;renderQ()}else{locked=false;decode()}})},reduce?0:300);
 }
 document.addEventListener("keydown",function(e){
   if($("quiz").classList.contains("hide")||locked)return;
   var n=parseInt(e.key,10),opts=document.querySelectorAll(".opt");
   if(n>=1&&n<=opts.length)pick(n-1);
-  if(e.key==="ArrowLeft"&&cur>0){cur--;renderQ()}
 });
 
 /* 점수 */
@@ -269,15 +280,14 @@ function score(){
 /* 분석 중 */
 function decode(){
   show("load");
-  var term=$("term"),pb=$("pb"),i=0,bn=$("bin");
-  var bt=setInterval(function(){var r="";for(var j=0;j<150;j++)r+=Math.random()>.5?1:0;bn.textContent=r},90);timers.push(bt);
+  var term=$("term"),pb=$("pb"),i=0;
   term.innerHTML="";pb.style.width="0";
-  var total=LOGS.length,step=reduce?20:330;
+  var total=LOGS.length,step=reduce?20:240;
   (function next(){
     if(i<total){
-      var d=document.createElement("div");d.innerHTML=LOGS[i]+" · <span class='ok'>완료</span>";term.appendChild(d);
+      var d=document.createElement("div");d.className="ln";d.innerHTML=LOGS[i]+" · <span class='ok'>완료</span>";term.appendChild(d);
       i++;pb.style.width=Math.round(i/total*100)+"%";later(next,step);
-    }else later(function(){clearInterval(bt);result()},reduce?10:450);
+    }else later(result,reduce?10:350);
   })();
 }
 
@@ -310,11 +320,11 @@ function result(){
   var h='<div class="rk">나에게 맞는 반</div>';
   h+='<h2 class="rn" id="rn"></h2><div class="nick">'+C.nick+'</div>';
   h+='<p class="rt">'+C.t.replace(/\n/g,"<br>")+'</p>';
-  h+='<div class="card" style="animation-delay:.15s"><h3>나와 맞는 정도</h3>'+rd.svg+'</div>';
-  h+='<div class="card" style="animation-delay:.3s"><h3>이런 걸 해요</h3><ul>'+C.b.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div>';
-  h+='<div class="card" style="animation-delay:.45s"><h3>끝나면 남는 것</h3><p>'+C.out+'</p></div>';
-  h+='<div class="card" style="animation-delay:.6s"><h3>참고</h3><p>'+C.next+'</p></div>';
-  if(s[sec]>=s[top]*0.7&&s[sec]>0){h+='<div class="card" style="animation-delay:.75s"><h3>이 반도 어울려요</h3><div class="second"><b>'+S.n+'</b><span>'+S.t.replace(/\n/g," ")+'</span></div></div>'}
+  h+='<div class="card"><h3>나와 맞는 정도</h3>'+rd.svg+'</div>';
+  h+='<div class="card"><h3>이런 걸 해요</h3><ul>'+C.b.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div>';
+  h+='<div class="card"><h3>끝나면 남는 것</h3><p>'+C.out+'</p></div>';
+  h+='<div class="card"><h3>참고</h3><p>'+C.next+'</p></div>';
+  if(s[sec]>=s[top]*0.7&&s[sec]>0){h+='<div class="card"><h3>이 반도 어울려요</h3><div class="second"><b>'+S.n+'</b><span>'+S.t.replace(/\n/g," ")+'</span></div></div>'}
   h+='<div class="cta"><a class="go" href="'+PAGES[top]+'" target="_blank" rel="noopener"><span>'+C.n+' 자세히 보기</span><span class="ar">→</span></a>';
   h+='<a class="ghost" href="'+NOTION+'" target="_blank" rel="noopener">DECODE 소개 보기</a>';
   h+='<div class="row2"><button class="ghost" id="cp">결과 복사</button><button class="ghost" id="re">다시 하기</button></div></div>';
