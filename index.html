@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DECODE 반 추천 테스트</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d111c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{
+  --bg:#0d111c;--card:#151a2a;--line:#2a3150;--tx:#eceef4;--mut:#8b92aa;--ac:#f6cd28;--acx:#16130a;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  --r:2px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:16px;line-height:1.6;letter-spacing:-.01em;overflow-x:hidden;-webkit-text-size-adjust:100%}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.22;pointer-events:none}
+.app{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:16px 20px calc(24px + env(safe-area-inset-bottom))}
+.hide{display:none!important}
+.mono{font-family:var(--mono)}
+.brand{display:flex;align-items:center;justify-content:space-between;font:12px/1 var(--mono);color:var(--mut);letter-spacing:.06em;height:32px}
+.brand b{color:var(--tx);font-weight:800;letter-spacing:.14em}
+.dot{display:inline-block;width:8px;height:8px;background:var(--ac);margin-right:8px}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 0 24px}
+.kicker{font:13px/1.6 var(--mono);letter-spacing:.14em;color:#6c7391;word-spacing:.5em;margin-bottom:16px;min-height:20px}
+.logo{font-weight:900;font-size:clamp(56px,20vw,104px);line-height:.95;letter-spacing:-.04em;margin-bottom:24px}
+.logo .y{color:var(--ac)}
+.logo span{display:inline-block}
+.tag{font-weight:500;color:var(--mut);letter-spacing:-.01em;font-size:17px;line-height:1.5;margin-bottom:48px}
+.go{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;padding:0 20px;border-radius:2px;border:0;background:var(--ac);color:var(--acx);font:700 16px var(--sans);letter-spacing:-.01em;cursor:pointer;text-decoration:none;transition:opacity .2s ease-out,transform .2s ease-out}
+.go .b{font:500 13px var(--mono);letter-spacing:.08em;opacity:.7}
+.go:active{transform:scale(.99);opacity:.9}
+@media(hover:hover){.go:hover{opacity:.9}}
+.ghost{display:flex;align-items:center;justify-content:center;min-height:48px;background:none;border:1px solid var(--line);color:var(--tx);padding:12px 16px;border-radius:2px;font:600 15px var(--sans);cursor:pointer;text-decoration:none;transition:border-color .2s ease-out}
+.ghost[disabled]{opacity:.3;pointer-events:none}
+@media(hover:hover){.ghost:hover{border-color:var(--mut)}}
+.qwrap{flex:1;display:flex;flex-direction:column;padding-top:8px}
+.prog{display:flex;gap:4px;margin:16px 0 32px}
+.prog i{flex:1;height:2px;background:var(--line);position:relative}
+.prog i::after{content:"";position:absolute;inset:0;background:var(--ac);transform:scaleX(0);transform-origin:left;transition:transform .3s ease-out}
+.prog i.on::after{transform:scaleX(1)}
+.qn{display:flex;gap:12px;align-items:baseline;font:13px/1 var(--mono);color:var(--mut);margin-bottom:16px}
+.qn b{color:var(--ac);font-weight:700}
+.qt{font-size:24px;font-weight:700;line-height:1.4;letter-spacing:-.03em;margin-bottom:32px;min-height:68px;word-break:keep-all}
+.caret{display:inline-block;width:2px;height:1em;background:var(--ac);vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.opts{display:flex;flex-direction:column;gap:0;border-bottom:1px solid var(--line)}
+.opt{display:flex;align-items:flex-start;gap:16px;text-align:left;width:100%;min-height:60px;padding:16px 4px;border-radius:2px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--tx);font:500 16px/1.5 var(--sans);letter-spacing:-.01em;cursor:pointer;opacity:0;animation:in .25s ease-out forwards;transition:background .2s ease-out;word-break:keep-all}
+.opt .k{flex:none;font:500 13px/24px var(--mono);color:#6c7391;width:32px}
+.opt.sel .k{color:var(--ac)}
+.opt.sel span:last-child{color:var(--ac)}
+@media(hover:hover){.opt:hover{background:rgba(255,255,255,.03)}.opt.sel:hover{background:transparent}}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.nav{margin-top:24px;display:flex}
+.nav .ghost{min-width:88px}
+.fade{animation:in .25s ease-out}
+.dec{flex:1;display:flex;flex-direction:column;justify-content:center}
+.big{font:13px/1 var(--mono);color:var(--mut);letter-spacing:.14em;margin-bottom:16px}
+.bin{font:500 12px/1.7 var(--mono);color:#4a5170;letter-spacing:.1em;word-break:break-all;margin-bottom:16px;max-height:80px;overflow:hidden}
+.term{font:13px/1.9 var(--mono);color:#8d95b3;border:1px solid var(--line);border-radius:2px;padding:16px;min-height:208px}
+.term .ok{color:var(--ac)}
+.bar{margin-top:16px;height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s ease-out}
+.res{padding-top:16px}
+.rk{font:12px/1 var(--mono);letter-spacing:.14em;color:#6c7391;margin-bottom:12px}
+.rn{font-weight:800;font-size:clamp(40px,13vw,64px);line-height:1.1;letter-spacing:-.04em;margin-bottom:16px;word-break:keep-all}
+.rt{font-size:18px;line-height:1.6;font-weight:400;color:#b5bbd0;margin-bottom:32px;word-break:keep-all}
+.card{border-top:1px solid var(--line);padding:20px 0;opacity:0;animation:in .3s ease-out forwards}
+.card h3{font:600 13px/1 var(--mono);letter-spacing:0;color:var(--mut);margin-bottom:16px}
+.card ul{list-style:none}
+.card li{display:flex;gap:12px;padding:6px 0;font-size:16px;line-height:1.5;font-weight:500;word-break:keep-all}
+.card li::before{content:"1";flex:none;font:700 13px/24px var(--mono);color:var(--ac)}
+.card p{font-size:16px;line-height:1.6;font-weight:500;word-break:keep-all}
+.brow{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:6px 0;font-size:15px;font-weight:500;color:#b5bbd0}
+.brow.top{color:var(--tx);font-weight:700}
+.brow .bits{font:500 13px/1 var(--mono);letter-spacing:.14em;color:#3a4160;white-space:nowrap;overflow:hidden}
+.brow .bits i{font-style:normal}
+.brow .bits i.on{color:#6c7391}
+.brow.top .bits i.on{color:var(--ac)}
+.second b{font-size:18px}
+.cta{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.row2{display:flex;gap:8px}
+.row2 .ghost{flex:1}
+.foot{margin-top:48px;text-align:center;font:12px var(--mono);color:#5b627c;letter-spacing:.1em}
+@media(max-width:360px){.qt{font-size:22px}.tag{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="app">
+  <div class="brand"><span><span class="dot"></span><b>DECODE</b></span><span id="stat">반 추천</span></div>
+
+  <section id="intro" class="hero">
+    <div class="kicker" id="kick"></div>
+    <h1 class="logo" id="logo"><span class="y">DE</span>CODE</h1>
+    <p class="tag">나에게 맞는 반 찾기</p>
+    <button class="go" id="start"><span>해독 시작</span><span class="b">01</span></button>
+  </section>
+
+  <section id="quiz" class="qwrap hide"></section>
+
+  <section id="load" class="dec hide">
+    <div class="big">분석 중</div><div class="bin" id="bin"></div>
+    <div class="term" id="term"></div>
+    <div class="bar"><i id="pb"></i></div>
+  </section>
+
+  <section id="result" class="res hide"></section>
+</div>
+
+<script>
+var NOTION="https://www.notion.so/435ed5b4f93481cd8a29d9a971d3faf3";
+var PAGES={IN:"435ed5b4-f934-81ea-943c-c474405466ff",PY:"435ed5b4-f934-8145-b920-de404131f60a",AN:"435ed5b4-f934-81c1-b297-e7f3736148e2",SQ:"435ed5b4-f934-81c8-a0be-cec4f57177ae",ML:"435ed5b4-f934-8118-8362-c1a65feef880",CT:"435ed5b4-f934-81c2-9969-ec8819821662"};
+for(var k in PAGES)PAGES[k]="https://www.notion.so/"+PAGES[k].replace(/-/g,"");
+
+var CLASSES={
+ IN:{n:"분석 입문반",t:"주어진 과제만 분석하는 게 아니라,\n내가 궁금한 문제를 직접 정의하고 해석해 봐요.",
+     b:["관심사를 분석 가능한 질문으로 바꾸기","분석에 꼭 필요한 Python 코딩","데이터를 직접 모으고 품질을 점검하기","내 주제를 대시보드로 완성하기"],out:"내 주제 분석 결과와 대시보드",next:"Python 문법만 먼저 익히고 싶다면 파이썬 기초반을 추천해요."},
+ PY:{n:"파이썬 기초반",t:"파이썬이 처음이어도 괜찮아요.\n데이터를 불러와 그래프까지 그려 봐요.",
+     b:["변수, 조건문, 반복문, 함수","리스트와 딕셔너리, 파일 입출력","pandas로 표 데이터 다루기","matplotlib로 첫 그래프 그리기"],out:"미니 분석 노트",next:"pandas까지 익숙해지면 데이터 분석반으로 이어가면 좋아요."},
+ AN:{n:"데이터 분석반",t:"질문을 먼저 세우고,\n데이터로 답을 찾아가요.",
+     b:["관심사에서 분석 질문 뽑기","결측치, 이상치 점검과 전처리","EDA와 기초 통계, 가설 확인","시각화와 리포트 쓰기"],out:"분석 리포트 1개",next:"pandas 기본 조작은 안다고 가정하고 진행해요. 처음이라면 파이썬 기초반을 먼저 권장해요."},
+ SQ:{n:"SQL반",t:"필요한 데이터를\n내 손으로 뽑아요.",
+     b:["SELECT부터 GROUP BY까지","JOIN, 서브쿼리, CTE","윈도우 함수와 날짜 처리","테이블 설계와 데이터 적재"],out:"문제 풀이집",next:"뽑은 데이터를 분석까지 하고 싶다면 데이터 분석반도 함께 추천해요."},
+ ML:{n:"머신러닝반",t:"예측 모델을 직접 만들고\n왜 그런 결과가 나왔는지 설명해요.",
+     b:["회귀: 선형회귀와 오차 지표","분류: 로지스틱 회귀, 결정트리, 랜덤포레스트","평가 지표와 교차검증, 튜닝","비지도학습: K-means 군집"],out:"예측 모델과 실험 기록",next:"pandas와 기초 통계를 어느 정도 안다고 가정해요. 부족하다면 데이터 분석반을 먼저 권장해요."},
+ CT:{n:"공모전반",t:"배운 걸 모아서\n대회를 한 번 끝까지 가 봐요.",
+     b:["공고와 평가 기준 읽기","주제 잡고 역할 나누기","데이터 확보부터 분석까지","보고서와 발표 자료 만들기"],out:"공모전 제출물",next:"분석 기초가 있으면 좋아요. 모델링이 처음이라면 머신러닝반을 함께 권장해요."}
+};
+var ORDER=["IN","PY","AN","SQ","ML","CT"];
+var LOGS=["코딩 경험","분석 경험","관심 분야","목표와 결과물","진행 방식","수학·통계 수준","6개 반과 비교"];
+
+var Q=[
+ {q:"코딩은 얼마나 해 봤나요?",o:[["처음이에요",{PY:3,IN:1}],["문법은 배웠는데 데이터에는 써 본 적 없어요",{PY:3,AN:1}],["pandas로 표 데이터를 다뤄 봤어요",{AN:2,SQ:1,ML:1,CT:1}],["모델이나 대회용 코드도 짜 봤어요",{ML:3,CT:2}]]},
+ {q:"데이터 분석 경험은 어느 정도예요?",o:[["거의 없어요",{IN:2,PY:2}],["AI로 분석은 해 봤는데 결과를 설명하긴 어려워요",{IN:3,AN:1}],["직접 EDA와 시각화까지 해 봤어요",{AN:3,CT:1}],["분석 프로젝트를 끝까지 해 본 적 있어요",{CT:2,ML:2,AN:1}]]},
+ {q:"지금 가장 끌리는 건 뭐예요?",o:[["궁금한 주제를 분석 질문으로 바꿔 보기",{IN:3,AN:2}],["코딩부터 차근차근 익히기",{PY:3}],["필요한 데이터를 내 손으로 뽑기",{SQ:3}],["예측 모델 만들어 보기",{ML:3}],["대회 하나를 끝까지 가 보기",{CT:3}]]},
+ {q:"이번 활동의 목표는 뭐예요?",o:[["일단 데이터 분석을 시작해 보고 싶어요",{IN:2,PY:2}],["포트폴리오에 넣을 분석 리포트가 필요해요",{AN:3,IN:1}],["데이터 직무 준비 (SQL 문제 풀이, SQLD 등)",{SQ:3}],["데이터 사이언티스트 직무를 생각하고 있어요",{ML:3}],["공모전 경험을 쌓고 싶어요",{CT:3}]]},
+ {q:"어떤 방식이 잘 맞아요?",o:[["소수로 천천히, 질문을 많이 하면서",{IN:2,PY:2}],["내 주제를 멘토링으로 다듬으면서",{IN:3,AN:1}],["문제를 풀고 서로 풀이를 나누면서",{SQ:2,ML:1}],["팀으로 역할을 나눠 같이 달리면서",{CT:3}]]},
+ {q:"혼자 할 때 가장 막히는 순간은요?",o:[["뭘 분석할지 주제를 못 정할 때",{IN:3}],["코드에 에러가 나면 멈출 때",{PY:3}],["그래프는 그렸는데 해석이 막막할 때",{AN:3}],["원하는 데이터를 못 뽑을 때",{SQ:3}],["모델 결과가 왜 그런지 설명을 못 할 때",{ML:3}],["마감까지 끌고 가기 힘들 때",{CT:3}]]},
+ {q:"끝났을 때 어떤 결과물이 남았으면 해요?",o:[["내 주제 분석 결과와 대시보드",{IN:3}],["미니 분석 노트",{PY:3}],["분석 리포트 1개",{AN:3}],["SQL 문제 풀이집",{SQ:3}],["예측 모델과 실험 기록",{ML:3}],["공모전 제출물",{CT:3}]]},
+ {q:"수학·통계는 얼마나 편해요?",o:[["아직 부담돼요",{IN:2,PY:2,AN:1}],["기본 개념은 알아요",{AN:2,SQ:1,CT:1}],["회귀나 확률도 괜찮아요",{ML:3,CT:1,AN:1}]]}
+];
+
+var $=function(id){return document.getElementById(id)};
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var ans=[],cur=0,timers=[];
+function clearT(){timers.forEach(clearTimeout);timers=[]}
+function later(f,ms){var t=setTimeout(f,ms);timers.push(t);return t}
+function show(id){["intro","quiz","load","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
+
+(function(){
+  var c=$("rain"),x=c.getContext("2d"),W,H,cols,drops,fs=16,ch="01";
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;cols=Math.ceil(W/fs);drops=[];for(var i=0;i<cols;i++)drops[i]=Math.random()*H/fs}
+  size();addEventListener("resize",size);
+  var last=0;
+  function draw(t){
+    if(t-last>70){last=t;
+      x.fillStyle="rgba(13,17,28,.14)";x.fillRect(0,0,W,H);
+      x.font=fs+"px JetBrains Mono, monospace";
+      for(var i=0;i<cols;i++){
+        var s=ch.charAt(Math.floor(Math.random()*ch.length));
+        x.fillStyle=Math.random()>.99?"#f6cd28":"rgba(120,134,180,.45)";
+        x.fillText(s,i*fs,drops[i]*fs);
+        if(drops[i]*fs>H&&Math.random()>.975)drops[i]=0;drops[i]+=.6;
+      }
+    }
+    if(!reduce)requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+var GL="01";
+function bin(t){return t.split("").map(function(c){return("00000000"+c.charCodeAt(0).toString(2)).slice(-8)}).join(" ")}
+function scramble(el,text,dur,done){
+  if(reduce){el.textContent=text;done&&done();return}
+  var n=text.length,st=performance.now();
+  function f(now){
+    var p=Math.min(1,(now-st)/dur),o="";
+    for(var i=0;i<n;i++){
+      var ch=text.charAt(i);
+      if(ch===" "||ch==="\n"){o+=ch;continue}
+      o+= (i/n<p*1.15-.15||p>=1)?ch:GL.charAt(Math.floor(Math.random()*GL.length));
+    }
+    el.textContent=o;
+    if(p<1)requestAnimationFrame(f);else{done&&done()}
+  }
+  requestAnimationFrame(f);
+}
+function typeText(el,text,speed,done){
+  if(reduce){el.textContent=text;done&&done();return}
+  var i=0;el.innerHTML='<span class="t"></span><span class="caret"></span>';var t=el.firstChild;
+  (function step(){t.textContent=text.slice(0,++i);if(i<text.length)later(step,speed);else{later(function(){var c=el.querySelector(".caret");c&&c.remove();done&&done()},120)}})();
+}
+
+function intro(){
+  show("intro");$("stat").textContent="반 추천";
+  scramble($("kick"),bin("DECODE"),1100);
+  var logo=$("logo");logo.innerHTML='<span class="y" id="l1">DE</span><span id="l2">CODE</span>';
+  scramble($("l1"),"DE",900);scramble($("l2"),"CODE",1200);
+}
+$("start").onclick=function(){ans=[];cur=0;renderQ()};
+
+function renderQ(){
+  clearT();show("quiz");$("stat").textContent=(cur+1)+" / "+Q.length;
+  var it=Q[cur],h="";
+  h+='<div class="prog">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<cur?"on":"")+'" id="pg'+i+'"></i>';h+='</div>';
+  h+='<div class="qn"><b>Q'+(cur+1)+'</b><span>'+("0000"+cur.toString(2)).slice(-4)+'</span></div><h2 class="qt" id="qt"></h2><div class="opts" id="opts"></div>';
+  h+='<div class="nav"><button class="ghost" id="bk"'+(cur===0?" disabled style=\"visibility:hidden\"":"")+'>이전</button></div>';
+  $("quiz").innerHTML=h;$("quiz").classList.add("fade");
+  setTimeout(function(){$("pg"+cur)&&$("pg"+cur).classList.add("on")},60);
+  $("bk").onclick=function(){if(cur>0){cur--;renderQ()}};
+  typeText($("qt"),it.q,22,function(){
+    var o=$("opts"),html="";
+    it.o.forEach(function(op,i){html+='<button class="opt'+(ans[cur]===i?" sel":"")+'" style="animation-delay:'+(i*50)+'ms" data-i="'+i+'"><span class="k">'+("000"+i.toString(2)).slice(-3)+'</span><span>'+op[0]+'</span></button>'});
+    o.innerHTML=html;
+    Array.prototype.forEach.call(o.children,function(b){b.onclick=function(){pick(+b.getAttribute("data-i"))}});
+  });
+}
+var locked=false;
+function pick(i){
+  if(locked)return;locked=true;ans[cur]=i;
+  var btns=document.querySelectorAll(".opt");
+  Array.prototype.forEach.call(btns,function(b,k){b.classList.toggle("sel",k===i)});
+  $("pg"+cur)&&$("pg"+cur).classList.add("on");
+  later(function(){locked=false;if(cur<Q.length-1){cur++;renderQ()}else decode()},380);
+}
+document.addEventListener("keydown",function(e){
+  if($("quiz").classList.contains("hide")||locked)return;
+  var n=parseInt(e.key,10),opts=document.querySelectorAll(".opt");
+  if(n>=1&&n<=opts.length)pick(n-1);
+  if(e.key==="ArrowLeft"&&cur>0){cur--;renderQ()}
+});
+
+function score(){
+  var s={IN:0,PY:0,AN:0,SQ:0,ML:0,CT:0};
+  ans.forEach(function(a,qi){var p=Q[qi].o[a][1];for(var k in p)s[k]+=p[k]});
+  if(ans[0]<=1){s.ML*=0.45;s.CT*=0.55}
+  return s;
+}
+
+function decode(){
+  show("load");$("stat").textContent="분석 중";
+  var term=$("term"),pb=$("pb"),i=0;var bn=$("bin"),bt=setInterval(function(){var r="";for(var j=0;j<160;j++)r+=Math.random()>.5?1:0;bn.textContent=r},90);timers.push(bt);term.innerHTML="";pb.style.width="0";
+  var total=LOGS.length,step=reduce?20:330;
+  (function next(){
+    if(i<total){
+      var d=document.createElement("div");d.innerHTML="> "+LOGS[i]+" ... <span class='ok'>완료</span>";term.appendChild(d);
+      i++;pb.style.width=Math.round(i/total*100)+"%";later(next,step);
+    }else later(function(){clearInterval(bt);result()},reduce?10:450);
+  })();
+}
+
+function bits(s,order,top){
+  var N=16,max=Math.max.apply(null,order.map(function(k){return s[k]}))||1;
+  var rows=order.slice().sort(function(a,b){return s[b]-s[a]||order.indexOf(a)-order.indexOf(b)});
+  var h="";
+  rows.forEach(function(k){
+    var cells="";for(var i=0;i<N;i++)cells+='<i>0</i>';
+    h+='<div class="brow'+(k===top?" top":"")+'" data-n="'+Math.max(1,Math.round(s[k]/max*N))+'"><span>'+CLASSES[k].n.replace("반","")+'</span><span class="bits">'+cells+'</span></div>';
+  });
+  function anim(){
+    var rs=document.querySelectorAll(".brow");
+    Array.prototype.forEach.call(rs,function(r,ri){
+      var n=+r.getAttribute("data-n"),cs=r.querySelectorAll("i");
+      for(var i=0;i<n;i++)(function(i){setTimeout(function(){cs[i].textContent="1";cs[i].className="on"},reduce?0:ri*90+i*38)})(i);
+    });
+  }
+  return{html:h,anim:anim};
+}
+function result(){
+  var s=score(),r=ORDER.slice().sort(function(a,b){return s[b]-s[a]||ORDER.indexOf(a)-ORDER.indexOf(b)});
+  var top=r[0],sec=r[1],C=CLASSES[top],S=CLASSES[sec];
+  var rd=bits(s,ORDER,top);
+  var h='<div class="rk">추천 반</div>';
+  h+='<h2 class="rn" id="rn"></h2>';
+  h+='<p class="rt">'+C.t.replace(/\n/g,"<br>")+'</p>';
+  h+='<div class="card" style="animation-delay:.15s"><h3>나와 맞는 정도</h3>'+rd.html+'</div>';
+  h+='<div class="card" style="animation-delay:.3s"><h3>이런 걸 해요</h3><ul>'+C.b.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div>';
+  h+='<div class="card" style="animation-delay:.45s"><h3>끝나면 남는 것</h3><p>'+C.out+'</p></div>';
+  h+='<div class="card" style="animation-delay:.6s"><h3>참고</h3><p>'+C.next+'</p></div>';
+  if(s[sec]>=s[top]*0.7&&s[sec]>0){h+='<div class="card" style="animation-delay:.75s"><h3>이 반도 어울려요</h3><div class="second"><b>'+S.n+'</b></div><p style="margin-top:8px;color:#aeb5cc">'+S.t.replace(/\n/g," ")+'</p></div>'}
+  h+='<div class="cta"><a class="go" href="'+PAGES[top]+'" target="_blank" rel="noopener">'+C.n+' 자세히 보기</a>';
+  h+='<a class="ghost" href="'+NOTION+'" target="_blank" rel="noopener">DECODE 소개 보기</a>';
+  h+='<div class="row2"><button class="ghost" id="cp">결과 복사</button><button class="ghost" id="re">다시 하기</button></div></div>';
+  h+='<div class="foot">DECODE</div>';
+  $("result").innerHTML=h;show("result");$("stat").textContent="결과";
+  scramble($("rn"),C.n,1100);
+  later(rd.anim,300);
+  $("re").onclick=function(){ans=[];cur=0;intro()};
+  $("cp").onclick=function(){
+    var t="DECODE 반 추천 결과: "+C.n+"\n"+C.t.replace(/\n/g," ")+"\n"+NOTION;
+    var ok=function(){$("cp").textContent="복사 완료"};
+    try{navigator.clipboard.writeText(t).then(ok,function(){$("cp").textContent=C.n})}catch(e){$("cp").textContent=C.n}
+  };
+}
+intro();
+</script>
+</body>
+</html>
