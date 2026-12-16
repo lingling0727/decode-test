@@ -138,6 +138,33 @@ html.emb .rt{font-size:16.5px;margin-bottom:16px}
 .rn{font-size:44px}
 .rt{font-size:16.5px;margin-bottom:16px}
 }
+/* 담백하게 다듬기 */
+html,body{height:auto;min-height:100%}
+.app{min-height:100vh;min-height:100dvh}
+body{background:var(--bg)}
+.scan{display:none}
+#rain{opacity:.42}
+.dot{box-shadow:none}
+.go{border:0;border-radius:10px;background:#3b6cf4;box-shadow:none;transition:background .2s ease-out,transform .15s}
+.go:hover{transform:none;box-shadow:none;background:#4777ff}
+.go::after{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%)}
+.opt{border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-weight:500;transition:border-color .2s,background .2s}
+.opt:hover{transform:none;box-shadow:none;border-color:rgba(111,227,255,.55);background:rgba(111,227,255,.06)}
+.opt .k{display:block;width:16px;height:auto;border:0;border-radius:0;background:none;font-size:13px;font-weight:500;color:var(--mut)}
+.opt.sel{transform:none;background:rgba(246,205,40,.08);border-color:var(--ye)}
+.opt.sel .k{background:none;color:var(--ye)}
+.prog i::after{background:var(--cy)}
+.ghost{border-radius:8px}
+.term{border-radius:8px;background:none}
+.bar{height:3px;border-radius:2px}
+.bar i{background:var(--cy);border-radius:2px}
+.qt{font-weight:700}
+.rn{font-weight:800}
+.rl{background:none;padding:0;border-radius:0;color:var(--ye);font-size:14px;font-weight:500;margin-bottom:20px}
+.rt{font-weight:500}
+.card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:22px 0;margin-bottom:0}
+.card li{border-top:0;font-weight:400}
+.card p{font-weight:400}
 </style>
 </head>
 <body>
